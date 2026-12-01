@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T01:56:01.919Z",
+  "generatedAt": "2026-12-01T09:20:39.746Z",
   "basis": "2026.09~2026.11 vs 직전 6개월 (같은 단지·평형 중위가, 직거래·1층·도시형생활주택 제외)",
   "up": [
     {
@@ -35,6 +35,22 @@
       "lastYm": "202611"
     },
     {
+      "lawd": "41465",
+      "region": "경기 용인시 수지구",
+      "id": "s:41465-179",
+      "aptNm": "꽃메마을아이파크",
+      "umdNm": "죽전동",
+      "band": "40평대",
+      "area": 134.965,
+      "baseMedian": 83000,
+      "recentMedian": 114945,
+      "change": 0.3848792213537129,
+      "baseCount": 10,
+      "recentCount": 3,
+      "newHigh": true,
+      "lastYm": "202611"
+    },
+    {
       "lawd": "41590",
       "region": "경기 화성시",
       "id": "s:41590-958",
@@ -47,22 +63,6 @@
       "change": 0.37253374362583713,
       "baseCount": 24,
       "recentCount": 7,
-      "newHigh": true,
-      "lastYm": "202611"
-    },
-    {
-      "lawd": "41590",
-      "region": "경기 화성시",
-      "id": "s:41590-960",
-      "aptNm": "시범다은마을삼성래미안",
-      "umdNm": "반송동",
-      "band": "30평대",
-      "area": 84.6098,
-      "baseMedian": 76900,
-      "recentMedian": 104000,
-      "change": 0.35240572171651485,
-      "baseCount": 19,
-      "recentCount": 3,
       "newHigh": true,
       "lastYm": "202611"
     },
