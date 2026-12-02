@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T17:21:06.154Z",
+  "generatedAt": "2026-12-02T16:01:20.438Z",
   "basis": "2026.09~2026.11 vs 직전 6개월 (같은 단지·평형 중위가, 직거래·1층·도시형생활주택 제외)",
   "up": [
     {
@@ -83,23 +83,39 @@
       "lastYm": "202611"
     },
     {
-      "lawd": "41117",
-      "region": "경기 수원시 영통구",
-      "id": "s:41117-63",
-      "aptNm": "황골마을신명",
-      "umdNm": "영통동",
+      "lawd": "41450",
+      "region": "경기 하남시",
+      "id": "s:41450-13",
+      "aptNm": "동일하이빌",
+      "umdNm": "신장동",
       "band": "20평대",
-      "area": 59.99,
-      "baseMedian": 41027,
-      "recentMedian": 57800,
-      "change": 0.4088161034969242,
-      "baseCount": 22,
-      "recentCount": 13,
+      "area": 45,
+      "baseMedian": 40000,
+      "recentMedian": 57000,
+      "change": 0.42500000000000004,
+      "baseCount": 5,
+      "recentCount": 3,
       "newHigh": true,
       "lastYm": "202611"
     }
   ],
   "down": [
+    {
+      "lawd": "11680",
+      "region": "서울 강남구",
+      "id": "s:11680-420",
+      "aptNm": "현대6차(78~81,83,84,86,87동)",
+      "umdNm": "압구정동",
+      "band": "50평대",
+      "area": 144.7,
+      "baseMedian": 730000,
+      "recentMedian": 647500,
+      "change": -0.113013698630137,
+      "baseCount": 5,
+      "recentCount": 4,
+      "newHigh": false,
+      "lastYm": "202611"
+    },
     {
       "lawd": "11680",
       "region": "서울 강남구",
@@ -115,22 +131,6 @@
       "recentCount": 3,
       "newHigh": false,
       "lastYm": "202611"
-    },
-    {
-      "lawd": "11650",
-      "region": "서울 서초구",
-      "id": "s:11650-117",
-      "aptNm": "신반포2",
-      "umdNm": "잠원동",
-      "band": "30평대",
-      "area": 68.91,
-      "baseMedian": 398000,
-      "recentMedian": 360000,
-      "change": -0.09547738693467334,
-      "baseCount": 7,
-      "recentCount": 5,
-      "newHigh": false,
-      "lastYm": "202609"
     },
     {
       "lawd": "28185",
