@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T16:01:20.438Z",
+  "generatedAt": "2026-12-03T20:31:49.700Z",
   "basis": "2026.09~2026.11 vs 직전 6개월 (같은 단지·평형 중위가, 직거래·1층·도시형생활주택 제외)",
   "up": [
     {
@@ -109,10 +109,10 @@
       "band": "50평대",
       "area": 144.7,
       "baseMedian": 730000,
-      "recentMedian": 647500,
-      "change": -0.113013698630137,
+      "recentMedian": 650000,
+      "change": -0.1095890410958903,
       "baseCount": 5,
-      "recentCount": 4,
+      "recentCount": 5,
       "newHigh": false,
       "lastYm": "202611"
     },
@@ -165,6 +165,22 @@
       "lastYm": "202611"
     },
     {
+      "lawd": "11230",
+      "region": "서울 동대문구",
+      "id": "s:11230-2510",
+      "aptNm": "청계푸르지오시티",
+      "umdNm": "답십리동",
+      "band": "10평대 이하",
+      "area": 18.92,
+      "baseMedian": 23510,
+      "recentMedian": 14500,
+      "change": -0.3832427262659821,
+      "baseCount": 5,
+      "recentCount": 3,
+      "newHigh": false,
+      "lastYm": "202611"
+    },
+    {
       "lawd": "28245",
       "region": "인천 계양구",
       "id": "s:28245-34",
@@ -178,22 +194,6 @@
       "baseCount": 5,
       "recentCount": 3,
       "newHigh": true,
-      "lastYm": "202610"
-    },
-    {
-      "lawd": "41480",
-      "region": "경기 파주시",
-      "id": "s:41480-1773",
-      "aptNm": "한울마을1단지운정신도시IPARK",
-      "umdNm": "동패동",
-      "band": "40평대",
-      "area": 109.9,
-      "baseMedian": 93500,
-      "recentMedian": 78286,
-      "change": -0.16271775800716926,
-      "baseCount": 5,
-      "recentCount": 4,
-      "newHigh": false,
       "lastYm": "202610"
     }
   ],
