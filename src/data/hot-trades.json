@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T01:51:05.465Z",
+  "generatedAt": "2026-12-08T06:44:41.577Z",
   "basis": "2026.09~2026.11 vs 직전 6개월 (같은 단지·평형 중위가, 직거래·1층·도시형생활주택 제외)",
   "up": [
     {
@@ -27,10 +27,10 @@
       "band": "30평대",
       "area": 96.7283,
       "baseMedian": 137174,
-      "recentMedian": 177587,
-      "change": 0.29460580912863077,
+      "recentMedian": 173793,
+      "change": 0.26695296659823575,
       "baseCount": 43,
-      "recentCount": 3,
+      "recentCount": 4,
       "newHigh": false,
       "lastYm": "202611"
     },
@@ -133,6 +133,22 @@
       "lastYm": "202611"
     },
     {
+      "lawd": "41190",
+      "region": "경기 부천시",
+      "id": "s:41192-8995",
+      "aptNm": "리첸시아중동",
+      "umdNm": "중동",
+      "band": "50평대",
+      "area": 140.61,
+      "baseMedian": 120500,
+      "recentMedian": 105000,
+      "change": -0.12863070539419086,
+      "baseCount": 6,
+      "recentCount": 5,
+      "newHigh": true,
+      "lastYm": "202611"
+    },
+    {
       "lawd": "28185",
       "region": "인천 연수구",
       "id": "s:28185-747",
@@ -145,22 +161,6 @@
       "change": -0.12396694214876025,
       "baseCount": 9,
       "recentCount": 5,
-      "newHigh": false,
-      "lastYm": "202611"
-    },
-    {
-      "lawd": "41465",
-      "region": "경기 용인시 수지구",
-      "id": "s:41465-277",
-      "aptNm": "심곡마을광교힐스테이트",
-      "umdNm": "상현동",
-      "band": "40평대",
-      "area": 101.0939,
-      "baseMedian": 109500,
-      "recentMedian": 97841,
-      "change": -0.10647299804542842,
-      "baseCount": 12,
-      "recentCount": 6,
       "newHigh": false,
       "lastYm": "202611"
     },
