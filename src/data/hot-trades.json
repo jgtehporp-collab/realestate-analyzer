@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T16:20:28.406Z",
+  "generatedAt": "2026-12-12T15:36:30.808Z",
   "basis": "2026.10~2026.12 vs 직전 6개월 (같은 단지·평형 중위가, 직거래·1층·도시형생활주택 제외)",
   "up": [
     {
@@ -53,16 +53,16 @@
     {
       "lawd": "41590",
       "region": "경기 화성시",
-      "id": "s:41590-1770",
-      "aptNm": "금호어울림레이크",
-      "umdNm": "장지동",
-      "band": "20평대",
-      "area": 59.93,
-      "baseMedian": 68700,
-      "recentMedian": 91400,
-      "change": 0.3304221251819506,
-      "baseCount": 33,
-      "recentCount": 12,
+      "id": "s:41590-993",
+      "aptNm": "솔빛마을신도브래뉴",
+      "umdNm": "반송동",
+      "band": "30평대",
+      "area": 84.753,
+      "baseMedian": 80542,
+      "recentMedian": 108580,
+      "change": 0.34812013897582594,
+      "baseCount": 26,
+      "recentCount": 3,
       "newHigh": true,
       "lastYm": "202612"
     },
