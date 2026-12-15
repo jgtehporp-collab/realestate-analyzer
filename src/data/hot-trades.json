@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T15:34:42.337Z",
+  "generatedAt": "2026-12-15T16:00:57.357Z",
   "basis": "2026.10~2026.12 vs 직전 6개월 (같은 단지·평형 중위가, 직거래·1층·도시형생활주택 제외)",
   "up": [
     {
@@ -53,15 +53,15 @@
     {
       "lawd": "41590",
       "region": "경기 화성시",
-      "id": "s:41590-993",
-      "aptNm": "솔빛마을신도브래뉴",
+      "id": "s:41590-961",
+      "aptNm": "동탄시범다은마을 메타역 롯데캐슬",
       "umdNm": "반송동",
       "band": "30평대",
-      "area": 84.753,
-      "baseMedian": 80542,
-      "recentMedian": 108580,
-      "change": 0.34812013897582594,
-      "baseCount": 26,
+      "area": 84.504,
+      "baseMedian": 74726,
+      "recentMedian": 103425,
+      "change": 0.3840547231167142,
+      "baseCount": 9,
       "recentCount": 3,
       "newHigh": true,
       "lastYm": "202612"
