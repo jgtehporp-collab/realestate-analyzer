@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T01:22:12.662Z",
+  "generatedAt": "2026-12-17T23:31:20.717Z",
   "basis": "2026.10~2026.12 vs 직전 6개월 (같은 단지·평형 중위가, 직거래·1층·도시형생활주택 제외)",
   "up": [
     {
@@ -11,12 +11,12 @@
       "band": "30평대",
       "area": 84.9103,
       "baseMedian": 120314,
-      "recentMedian": 157453,
-      "change": 0.3086806179918611,
+      "recentMedian": 156683,
+      "change": 0.30228219761578545,
       "baseCount": 21,
-      "recentCount": 5,
+      "recentCount": 6,
       "newHigh": true,
-      "lastYm": "202611"
+      "lastYm": "202612"
     },
     {
       "lawd": "41590",
