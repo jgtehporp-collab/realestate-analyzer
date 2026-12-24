@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T00:16:56.831Z",
+  "generatedAt": "2026-12-24T00:06:54.007Z",
   "basis": "2026.10~2026.12 vs 직전 6개월 (같은 단지·평형 중위가, 직거래·1층·도시형생활주택 제외)",
   "up": [
     {
@@ -35,6 +35,22 @@
       "lastYm": "202611"
     },
     {
+      "lawd": "41590",
+      "region": "경기 화성시",
+      "id": "s:41590-961",
+      "aptNm": "동탄시범다은마을 메타역 롯데캐슬",
+      "umdNm": "반송동",
+      "band": "30평대",
+      "area": 84.504,
+      "baseMedian": 74726,
+      "recentMedian": 105433,
+      "change": 0.4109295721092716,
+      "baseCount": 9,
+      "recentCount": 4,
+      "newHigh": true,
+      "lastYm": "202612"
+    },
+    {
       "lawd": "41465",
       "region": "경기 용인시 수지구",
       "id": "s:41465-179",
@@ -49,22 +65,6 @@
       "recentCount": 3,
       "newHigh": true,
       "lastYm": "202611"
-    },
-    {
-      "lawd": "41590",
-      "region": "경기 화성시",
-      "id": "s:41590-961",
-      "aptNm": "동탄시범다은마을 메타역 롯데캐슬",
-      "umdNm": "반송동",
-      "band": "30평대",
-      "area": 84.504,
-      "baseMedian": 74726,
-      "recentMedian": 103425,
-      "change": 0.3840547231167142,
-      "baseCount": 9,
-      "recentCount": 3,
-      "newHigh": true,
-      "lastYm": "202612"
     },
     {
       "lawd": "41117",
@@ -165,20 +165,20 @@
       "lastYm": "202611"
     },
     {
-      "lawd": "41390",
-      "region": "경기 시흥시",
-      "id": "s:41390-11",
-      "aptNm": "우성2",
-      "umdNm": "대야동",
+      "lawd": "28140",
+      "region": "인천 동구",
+      "id": "s:28140-26",
+      "aptNm": "솔빛마을주공2차",
+      "umdNm": "송현동",
       "band": "20평대",
-      "area": 59.96,
-      "baseMedian": 31900,
-      "recentMedian": 27419,
-      "change": -0.14048489375266415,
-      "baseCount": 19,
-      "recentCount": 5,
+      "area": 59.92,
+      "baseMedian": 25800,
+      "recentMedian": 21617,
+      "change": -0.162137109064457,
+      "baseCount": 7,
+      "recentCount": 3,
       "newHigh": false,
-      "lastYm": "202611"
+      "lastYm": "202612"
     },
     {
       "lawd": "41390",
