@@ -63,6 +63,31 @@ export function fetchRebWeekly(startWeek: string, endWeek: string): Promise<RebR
   });
 }
 
+export type RebSeriesRow = { date: string; value: number };
+
+/**
+ * R-ONE 통계표 1개(STATBL_ID)·지역 1곳(CLS_ID)의 주간 시계열 전체 (날짜 오름차순).
+ * 다른 프로그램(투자 리포트)이 해외망에서 R-ONE에 못 붙을 때 이 앱(서울 리전)을 거쳐 받도록 제공.
+ */
+export function fetchRebSeries(statblId: string, clsId: string): Promise<RebSeriesRow[]> {
+  const key = rebKey();
+  if (!key) throw new Error("REB_KEY(R-ONE 인증키)가 설정되지 않았습니다.");
+  return memo(`reb-series:${statblId}:${clsId}`, HOUR, async () => {
+    const url =
+      `${REB_BASE}?KEY=${encodeURIComponent(key)}&Type=json&pIndex=1&pSize=1000` +
+      `&STATBL_ID=${encodeURIComponent(statblId)}&DTACYCLE_CD=WK&CLS_ID=${encodeURIComponent(clsId)}`;
+    const data = (await getJson(url, "R-ONE API")) as Record<string, unknown>;
+    const result = data.RESULT as { CODE?: string; MESSAGE?: string } | undefined;
+    if (result) throw new Error(`R-ONE API 오류 (${result.CODE}) ${result.MESSAGE ?? ""}`);
+    const block = (data.SttsApiTblData ?? []) as { row?: Record<string, unknown>[] }[];
+    return block
+      .flatMap((b) => b.row ?? [])
+      .map((r) => ({ date: String(r.WRTTIME_DESC ?? "").trim(), value: Number(r.DTA_VAL) }))
+      .filter((r) => r.date && Number.isFinite(r.value))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  });
+}
+
 /** KOSIS 주민등록인구(행정구역 시군구별, 월) 최근 13개월 총인구 - 서울(11)·경기(41)·인천(28)만 */
 export function fetchKosisPopulation(): Promise<PopRow[]> {
   const key = kosisKey();
