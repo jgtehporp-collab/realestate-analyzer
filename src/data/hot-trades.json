@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T23:39:50.673Z",
+  "generatedAt": "2026-12-29T02:54:40.280Z",
   "basis": "2026.10~2026.12 vs 직전 6개월 (같은 단지·평형 중위가, 직거래·1층·도시형생활주택 제외)",
   "up": [
     {
@@ -67,6 +67,22 @@
       "lastYm": "202611"
     },
     {
+      "lawd": "41173",
+      "region": "경기 안양시 동안구",
+      "id": "s:41173-39",
+      "aptNm": "공작아파트",
+      "umdNm": "관양동",
+      "band": "10평대 이하",
+      "area": 37.85,
+      "baseMedian": 41000,
+      "recentMedian": 58500,
+      "change": 0.42682926829268264,
+      "baseCount": 68,
+      "recentCount": 15,
+      "newHigh": true,
+      "lastYm": "202612"
+    },
+    {
       "lawd": "41117",
       "region": "경기 수원시 영통구",
       "id": "s:41117-63",
@@ -79,22 +95,6 @@
       "change": 0.4214034810030256,
       "baseCount": 17,
       "recentCount": 12,
-      "newHigh": true,
-      "lastYm": "202611"
-    },
-    {
-      "lawd": "41173",
-      "region": "경기 안양시 동안구",
-      "id": "s:41173-39",
-      "aptNm": "공작아파트",
-      "umdNm": "관양동",
-      "band": "10평대 이하",
-      "area": 37.85,
-      "baseMedian": 41000,
-      "recentMedian": 58250,
-      "change": 0.4207317073170729,
-      "baseCount": 68,
-      "recentCount": 14,
       "newHigh": true,
       "lastYm": "202611"
     }
