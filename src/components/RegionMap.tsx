@@ -33,7 +33,10 @@ const shortName = (region: string) => {
 
 /** 전세가율 변화(비율 포인트) → 색. ±0.8%p 이내 보합, ±2%p 넘으면 진하게 */
 const jeonseColor = (change: number | null | undefined) => changeColor(change === null || change === undefined ? null : change * 2.5);
-const pctP = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)}%p`;
+const pctP = (v: number) => {
+  const r = Math.round(v * 1000) / 10; // 0.1%p 단위로 먼저 반올림해 "-0.0%p" 방지
+  return r === 0 ? "±0.0%p" : `${r > 0 ? "+" : ""}${r.toFixed(1)}%p`;
+};
 
 const eokShort = (manwon: number | null) => (manwon === null ? "—" : `${(manwon / 10000).toFixed(1)}억`);
 
