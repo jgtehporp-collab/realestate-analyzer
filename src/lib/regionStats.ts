@@ -54,7 +54,25 @@ export type RebStat = {
   series: number[]; // 최근 26주 지수 (오래된 순)
 };
 
-export type PopStat = { ym: string; total: number; yoy: number | null };
+export type PopStat = {
+  ym: string;
+  total: number;
+  yoy: number | null; // 같은 구역끼리 비교 가능할 때만
+  zoneAgo?: number | null; // 생활권 합산용 1년 전 인구 (개편 전 옛 구 값, 같은 생활권 안에서 합치면 구역이 맞음)
+  note?: string;
+};
+
+/**
+ * 2026.7 인천 행정체제 개편: KOSIS는 개편 후 새 구 코드로만 집계 (옛 중구·동구·서구는 2026.6까지).
+ * now = 지금 인구로 합칠 새 코드, ago = 같은 구역의 1년 전 값으로 쓸 옛 코드 (구역이 달라지면 null).
+ * 중구→영종구, 동구→제물포구(옛 동구+중구 내륙)는 구별로는 구역이 달라 전년비 불가지만,
+ * 둘 다 원도심 생활권이라 생활권 합계(영종+제물포 vs 옛 중구+동구)는 구역이 같음.
+ */
+const POP_REORG: Record<string, { now: string[]; ago: string[] | null; zoneAgo: string[]; note: string }> = {
+  "28110": { now: ["28155"], ago: null, zoneAgo: ["28110"], note: "개편 후 영종구 기준, 구역이 달라 전년비 없음" },
+  "28140": { now: ["28125"], ago: null, zoneAgo: ["28140"], note: "개편 후 제물포구(옛 동구+중구 내륙) 기준, 전년비 없음" },
+  "28260": { now: ["28275", "28290"], ago: ["28260"], zoneAgo: ["28260"], note: "서해구+검단구 합산" },
+};
 
 /** 공식 통계 원자료(프록시 응답 형태) */
 export type RebRowLike = { cls: string; full: string; week: string; desc: string; value: number };
@@ -107,11 +125,29 @@ export function rebStatFor(region: string, rows: RebRowLike[]): RebStat | null {
 }
 
 export function popStatFor(lawd: string, rows: PopRowLike[]): PopStat | null {
+  const re = POP_REORG[lawd];
+  if (re) {
+    const code5 = (r: PopRowLike) => r.code.slice(0, 5);
+    const isTop = (r: PopRowLike) => r.code.length <= 5 || /^0+$/.test(r.code.slice(5));
+    const at = (codes: string[], ym: string) => {
+      const vs = codes.map((c) => rows.find((r) => isTop(r) && code5(r) === c && r.ym === ym)?.value);
+      return vs.every((v) => v !== undefined) ? vs.reduce((a, b) => a + b!, 0) : null;
+    };
+    const yms = [...new Set(rows.filter((r) => isTop(r) && re.now.includes(code5(r))).map((r) => r.ym))].sort();
+    const ym = [...yms].reverse().find((m) => at(re.now, m) !== null);
+    if (ym) {
+      const total = at(re.now, ym)!;
+      const agoYm = String(Number(ym) - 100);
+      const ago = re.ago ? at(re.ago, agoYm) : null;
+      return { ym, total, yoy: ago ? total / ago - 1 : null, zoneAgo: at(re.zoneAgo, agoYm), note: re.note };
+    }
+    // 새 코드 자료가 아직 없으면 아래 옛 코드 방식으로
+  }
   const mine = rows.filter((r) => r.code.slice(0, 5) === lawd && (r.code.length <= 5 || /^0+$/.test(r.code.slice(5)))).sort((a, b) => a.ym.localeCompare(b.ym));
   if (!mine.length) return null;
   const last = mine[mine.length - 1];
   const yearAgo = mine.find((r) => Number(r.ym) === Number(last.ym) - 100);
-  return { ym: last.ym, total: last.value, yoy: yearAgo ? last.value / yearAgo.value - 1 : null };
+  return { ym: last.ym, total: last.value, yoy: yearAgo ? last.value / yearAgo.value - 1 : null, zoneAgo: yearAgo?.value ?? null };
 }
 
 /** 지역 통계에 R-ONE·KOSIS 지표를 붙이고 생활권 평균 계산 */
@@ -124,8 +160,10 @@ export function attachOfficial(regions: RegionStat[], zones: ZoneStat[], reb: Re
     const members = regions.filter((r) => r.zone === z.zone);
     const chg = members.map((r) => r.reb?.chg12w).filter((x): x is number => typeof x === "number");
     z.rebChg12w = chg.length ? chg.reduce((a, b) => a + b, 0) / chg.length : null;
-    const now = members.reduce((a, r) => a + (r.pop?.total ?? 0), 0);
-    const ago = members.reduce((a, r) => a + (r.pop && r.pop.yoy !== null ? r.pop.total / (1 + r.pop.yoy) : 0), 0);
+    // 1년 전 값이 있는 지역만 지금·1년 전 양쪽에 넣어야 구역이 맞음 (한쪽만 더하면 전년비가 부풀려짐)
+    const comparable = members.filter((r) => r.pop && typeof r.pop.zoneAgo === "number" && r.pop.zoneAgo > 0);
+    const now = comparable.reduce((a, r) => a + r.pop!.total, 0);
+    const ago = comparable.reduce((a, r) => a + r.pop!.zoneAgo!, 0);
     z.popYoy = now && ago ? now / ago - 1 : null;
   }
 }

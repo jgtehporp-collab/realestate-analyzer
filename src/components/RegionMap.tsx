@@ -324,6 +324,7 @@ export default function RegionMap({ data, vworldKey }: { data: RegionStatsFile; 
                   <span className="text-slate-400">
                     {sel.pop.ym.slice(0, 4)}.{sel.pop.ym.slice(4)} KOSIS
                   </span>
+                  {sel.pop.note && <div className="text-[10px] text-slate-400">{sel.pop.note} (2026.7 인천 행정체제 개편)</div>}
                 </div>
               )}
               {sel.top.length > 0 && (
