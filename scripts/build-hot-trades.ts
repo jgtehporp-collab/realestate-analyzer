@@ -5,9 +5,18 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { computeHotTrades, type HotTradesFile } from "../src/lib/hot";
-import { attachOfficial, computeRegionStats, type PopRowLike, type RebRowLike, type RegionStatsFile } from "../src/lib/regionStats";
+import {
+  attachJeonse,
+  attachOfficial,
+  computeRegionStats,
+  type JeonseRow,
+  type JeonseStat,
+  type PopRowLike,
+  type RebRowLike,
+  type RegionStatsFile,
+} from "../src/lib/regionStats";
 import { fetchKosisPopulation, fetchRebWeekly, weekId } from "../src/lib/officialStats";
-import { fetchTrades, recentMonths, type TradeRow } from "../src/lib/molit";
+import { fetchRents, fetchTrades, recentMonths, type TradeRow } from "../src/lib/molit";
 import { isSplitDistrict, PROVINCES } from "../src/lib/regions";
 
 const OUT = join(process.cwd(), "src/data/hot-trades.json");
@@ -35,6 +44,26 @@ async function fetchDistrict(
       return body;
     } catch (e) {
       // 401은 비밀값 불일치라 재시도해도 소용없음. 그 외(429 초당 한도 등)는 잠시 쉬고 최대 3회
+      if (attempt >= 3 || (e instanceof Error && e.message.includes("HTTP 401"))) throw e;
+      await new Promise((r) => setTimeout(r, 5000 * attempt));
+    }
+  }
+}
+
+/** 전세가율용 전세 거래 (프록시 kind=jeonse, 없으면 직접 조회 후 월세 제외) */
+async function fetchJeonse(lawd: string, months: string[]): Promise<{ rows: JeonseRow[]; failedMonths: string[]; error?: string }> {
+  if (!PROXY || !SECRET) {
+    const r = await fetchRents(lawd, months);
+    return { rows: r.rows.filter((x) => x.monthly === 0), failedMonths: r.failedMonths, error: r.error };
+  }
+  const url = `${PROXY}/api/internal/trades?lawd=${lawd}&months=${months.join(",")}&kind=jeonse`;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url, { headers: { authorization: `Bearer ${SECRET}` }, signal: AbortSignal.timeout(90_000) });
+      const body = await res.json();
+      if (!res.ok) throw new Error(`프록시 HTTP ${res.status}: ${body?.error ?? ""}`);
+      return body;
+    } catch (e) {
       if (attempt >= 3 || (e instanceof Error && e.message.includes("HTTP 401"))) throw e;
       await new Promise((r) => setTimeout(r, 5000 * attempt));
     }
@@ -168,6 +197,29 @@ async function main() {
   // 일부 달 실패 지역은 이전 갱신 값 유지 (없으면 이번 값)
   const regions = computed.regions.map((r) => (partial.has(r.lawd) && prevRegions.has(r.lawd) ? { ...prevRegions.get(r.lawd)!, reb: undefined, pop: undefined } : r));
   if (partial.size) console.log(`일부 실패 ${partial.size}곳은 급등·급락에서 제외, 지도는 이전 값 유지`);
+  // 전세가율: 매매 조회가 끝난 뒤 지역별 전세 거래를 받아 같은 단지·평형끼리 비교.
+  // 실패하거나 일부 달이 빠진 지역은 이전 갱신 값 유지 (전세가율은 하루 이틀 늦어도 큰 차이 없음)
+  const jeonseByLawd = new Map<string, JeonseRow[]>();
+  const jeonseFailed: string[] = [];
+  for (const t of targets) {
+    if (!byLawd.some((x) => x.lawd === t.lawd) || partial.has(t.lawd)) continue;
+    try {
+      const { rows, failedMonths, error } = await fetchJeonse(t.lawd, months);
+      if (failedMonths.length) {
+        jeonseFailed.push(t.region);
+        console.log(`  ⚠ ${t.region} 전세 일부 달 실패 ${failedMonths.join(",")}: ${error ?? "원인 미상"} - 전세가율 이전 값 유지`);
+      } else jeonseByLawd.set(t.lawd, rows);
+    } catch (e) {
+      jeonseFailed.push(t.region);
+      console.error(`  ${t.region} 전세 조회 실패:`, e instanceof Error ? e.message : e);
+    }
+  }
+  const prevJeonse = new Map<string, JeonseStat | null | undefined>([...prevRegions].map(([k, v]) => [k, v.jeonse]));
+  attachJeonse(regions, zones, byLawd, jeonseByLawd, months, prevJeonse);
+  console.log(
+    `전세가율: ${regions.filter((r) => r.jeonse).length}/${regions.length}곳 (전세 조회 ${jeonseByLawd.size}곳, 실패 ${jeonseFailed.length}곳${jeonseFailed.length ? `: ${jeonseFailed.join(", ")}` : ""})`,
+  );
+
   const now = new Date(Date.now() + 9 * 3600e3);
   const startWeek = weekId(new Date(now.getTime() - 30 * 7 * 86400e3));
   const endWeek = weekId(now);

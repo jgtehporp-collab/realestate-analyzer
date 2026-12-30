@@ -6,12 +6,13 @@ import "leaflet/dist/leaflet.css";
 import type { RegionStat, RegionStatsFile } from "@/lib/regionStats";
 import { formatPct } from "@/lib/format";
 
-type Metric = "price" | "change" | "volume" | "official";
+type Metric = "price" | "change" | "volume" | "official" | "jeonse";
 
 const METRICS: { key: Metric; label: string }[] = [
   { key: "price", label: "가격" },
   { key: "change", label: "변동률" },
   { key: "official", label: "공식지수" },
+  { key: "jeonse", label: "전세가율" },
   { key: "volume", label: "거래량" },
 ];
 
@@ -30,11 +31,19 @@ const shortName = (region: string) => {
   return t[t.length - 1] ?? region;
 };
 
+/** 전세가율 변화(비율 포인트) → 색. ±0.8%p 이내 보합, ±2%p 넘으면 진하게 */
+const jeonseColor = (change: number | null | undefined) => changeColor(change === null || change === undefined ? null : change * 2.5);
+const pctP = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)}%p`;
+
 const eokShort = (manwon: number | null) => (manwon === null ? "—" : `${(manwon / 10000).toFixed(1)}억`);
 
 function labelOf(r: RegionStat, metric: Metric) {
   if (metric === "price") return { text: eokShort(r.price84), color: changeColor(r.change) };
   if (metric === "change") return { text: formatPct(r.change, 1, true), color: changeColor(r.change) };
+  if (metric === "jeonse") {
+    const j = r.jeonse;
+    return { text: j ? `${Math.round(j.ratio * 100)}%` : "—", color: j ? jeonseColor(j.change) : "#94a3b8" };
+  }
   if (metric === "official") {
     const v = r.reb?.chg12w ?? null;
     // 주간 지수 12주 변동은 실거래 중위가보다 폭이 작아 색 기준을 2.5배로
@@ -204,7 +213,17 @@ export default function RegionMap({ data, vworldKey }: { data: RegionStatsFile; 
 
         <aside className="border-t border-slate-100 p-3 text-xs lg:border-l lg:border-t-0">
           {!sel ? (
-            <p className="text-slate-500">지도에서 구(시)를 누르면 가격 추이·거래량·상승 단지를 볼 수 있습니다.</p>
+            <div className="space-y-2 text-slate-500">
+              <p>지도에서 구(시)를 누르면 가격 추이·거래량·상승 단지를 볼 수 있습니다.</p>
+              {metric === "jeonse" && (
+                <p className="rounded bg-slate-50 p-2 text-[11px] leading-snug">
+                  <b className="text-slate-700">전세가율</b> = 같은 단지·같은 평형의 최근 3개월 전세 중위가 ÷ 매매 중위가 (지역 내 단지들의 중앙값).
+                  <br />
+                  색은 직전 6개월 대비 변화: <span className="font-semibold text-red-600">빨강 = 상승(매매·전세 갭 축소)</span>,{" "}
+                  <span className="font-semibold text-blue-600">파랑 = 하락(갭 확대)</span>, 회색 = ±0.8%p 이내.
+                </p>
+              )}
+            </div>
           ) : (
             <div className="space-y-2">
               <div>
@@ -264,6 +283,32 @@ export default function RegionMap({ data, vworldKey }: { data: RegionStatsFile; 
                   )}
                 </div>
               )}
+              {sel.jeonse && (
+                <div className="rounded border border-slate-100 p-2">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-[11px] font-semibold text-slate-600">전세가율 (같은 단지·평형 기준)</span>
+                    <span className="font-bold" style={{ color: jeonseColor(sel.jeonse.change) }}>
+                      {(sel.jeonse.ratio * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-slate-600">
+                    {sel.jeonse.base !== null && sel.jeonse.change !== null ? (
+                      <>
+                        직전 6개월 {(sel.jeonse.base * 100).toFixed(1)}% →{" "}
+                        <b style={{ color: jeonseColor(sel.jeonse.change) }}>{pctP(sel.jeonse.change)}</b>
+                      </>
+                    ) : (
+                      "직전 6개월 비교 자료 부족"
+                    )}{" "}
+                    <span className="text-slate-400">· {sel.jeonse.complexes}개 단지·평형</span>
+                  </div>
+                  <Sparkline
+                    values={sel.jeonse.monthly.slice(2).map((v) => (v === null ? null : v * 100))}
+                    start={`${data.months[2].slice(2, 4)}.${data.months[2].slice(4)}`}
+                    end={`${data.months[data.months.length - 1].slice(2, 4)}.${data.months[data.months.length - 1].slice(4)}`}
+                  />
+                </div>
+              )}
               {sel.pop && (
                 <div className="text-[11px] text-slate-600">
                   주민등록인구 <b>{(sel.pop.total / 10000).toFixed(1)}만명</b>
@@ -319,6 +364,13 @@ export default function RegionMap({ data, vworldKey }: { data: RegionStatsFile; 
                   <span className="text-slate-500">
                     {" "}
                     · 지수12주 <b style={{ color: changeColor(z.rebChg12w * 2.5) }}>{formatPct(z.rebChg12w, 2, true)}</b>
+                  </span>
+                )}
+                {z.jeonse && (
+                  <span className="text-slate-500">
+                    {" "}
+                    · 전세가율 {Math.round(z.jeonse.ratio * 100)}%
+                    {z.jeonse.change !== null && <b style={{ color: jeonseColor(z.jeonse.change) }}> {pctP(z.jeonse.change)}</b>}
                   </span>
                 )}
                 {typeof z.popYoy === "number" && (

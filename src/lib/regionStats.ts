@@ -1,5 +1,6 @@
 // 서울·경기·인천 구(시)별·생활권별 가격/변동/거래량 통계 (순수 함수). 급등·급락과 같은 일일 작업에서 계산해
 // src/data/region-stats.json에 저장하고, 매매 화면의 지도가 읽음.
+import { areaBand, complexId } from "./analysis";
 import { computeComplexChanges, usableTrade, type HotTrade } from "./hot";
 import type { TradeRow } from "./molit";
 
@@ -41,6 +42,7 @@ export type RegionStat = {
   top: { id: string; aptNm: string; band: string; change: number; recentMedian: number }[]; // 지역 내 상승 상위
   reb?: RebStat | null; // 한국부동산원 주간 매매가격지수
   pop?: PopStat | null; // KOSIS 주민등록인구
+  jeonse?: JeonseStat | null; // 전세가율 (같은 단지·평형 전세/매매)
 };
 
 export type RebStat = {
@@ -137,6 +139,7 @@ export type ZoneStat = {
   volChange: number | null;
   rebChg12w?: number | null; // 소속 구 R-ONE 12주 변동 평균
   popYoy?: number | null; // 인구 전년비
+  jeonse?: JeonseStat | null;
 };
 
 export type RegionStatsFile = {
@@ -214,4 +217,88 @@ export function computeRegionStats(
     return { zone, province, price84: s.price84, change: s.change, recentCount: s.recentCount, volChange: s.volChange };
   });
   return { regions, zones };
+}
+
+/** 전세 실거래 (월세 0원 계약만, 프록시에서 필요한 필드만 받음) */
+export type JeonseRow = { aptSeq: string; aptNm: string; umdNm: string; jibun: string; area: number; deposit: number; floor: number; ym: string };
+
+export type JeonseStat = {
+  ratio: number; // 최근 3개월 전세가율 (0~1)
+  base: number | null; // 직전 6개월 전세가율
+  change: number | null; // ratio - base (비율 포인트, 0.01 = 1%p)
+  complexes: number; // 최근 3개월 계산에 쓴 단지·평형 수
+  monthly: (number | null)[]; // months 순서, 해당 달까지 3개월 이동 전세가율
+};
+
+const MIN_JEONSE_GROUPS = 5; // 지역 전세가율 산출 최소 단지·평형 수
+const usableJeonse = (j: JeonseRow) => j.floor > 1 && j.deposit >= 3000 && j.area > 0;
+
+/**
+ * 같은 단지·같은 평형에서 매매·전세가 각각 minEach건 이상인 곳의 ㎡당 중위 전세가 ÷ ㎡당 중위 매매가 목록.
+ * 구 전체 중위가끼리 나누면 그 기간 거래된 단지 구성에 따라 흔들려서 단지 단위로 맞춰 비교.
+ */
+function complexJeonseRatios(sales: TradeRow[], jeonse: JeonseRow[], months: string[], minEach = 2): number[] {
+  const set = new Set(months);
+  const groups = new Map<string, { s: number[]; j: number[] }>();
+  const key = (r: { aptSeq: string; umdNm: string; jibun: string; aptNm: string; area: number }) => `${complexId(r)}#${areaBand(r.area)}`;
+  for (const t of sales) {
+    if (!set.has(t.ym)) continue;
+    const g = groups.get(key(t)) ?? { s: [], j: [] };
+    g.s.push(t.price / t.area);
+    groups.set(key(t), g);
+  }
+  for (const j of jeonse) {
+    if (!set.has(j.ym)) continue;
+    const g = groups.get(key(j));
+    if (g) g.j.push(j.deposit / j.area); // 매매가 있는 단지만
+  }
+  const out: number[] = [];
+  for (const g of groups.values()) {
+    if (g.s.length < minEach || g.j.length < minEach) continue;
+    const r = median(g.j)! / median(g.s)!;
+    if (r > 0.15 && r < 1.3) out.push(r); // 입력 오류·특수 거래 제외
+  }
+  return out;
+}
+
+export function jeonseStatFor(sales: TradeRow[], jeonse: JeonseRow[], months: string[]): JeonseStat | null {
+  const s = sales.filter(usableTrade);
+  const j = jeonse.filter(usableJeonse);
+  const recent = complexJeonseRatios(s, j, months.slice(-3));
+  if (recent.length < MIN_JEONSE_GROUPS) return null;
+  const ratio = median(recent)!;
+  const baseList = complexJeonseRatios(s, j, months.slice(0, -3));
+  const base = baseList.length >= MIN_JEONSE_GROUPS ? median(baseList)! : null;
+  const monthly = months.map((_, i) => {
+    if (i < 2) return null;
+    const list = complexJeonseRatios(s, j, months.slice(i - 2, i + 1));
+    return list.length >= MIN_JEONSE_GROUPS ? median(list)! : null;
+  });
+  return { ratio, base, change: base === null ? null : ratio - base, complexes: recent.length, monthly };
+}
+
+/** 지역·생활권에 전세가율 붙이기 (전세 자료가 없거나 일부 실패한 지역은 prev 값 유지) */
+export function attachJeonse(
+  regions: RegionStat[],
+  zones: ZoneStat[],
+  byLawd: { lawd: string; rows: TradeRow[] }[],
+  jeonseByLawd: Map<string, JeonseRow[]>,
+  months: string[],
+  prev: Map<string, JeonseStat | null | undefined> = new Map(),
+) {
+  for (const r of regions) {
+    const j = jeonseByLawd.get(r.lawd);
+    const sales = byLawd.find((x) => x.lawd === r.lawd)?.rows ?? [];
+    r.jeonse = j ? jeonseStatFor(sales, j, months) : (prev.get(r.lawd) ?? null);
+  }
+  for (const z of zones) {
+    const codes = ZONES.find((x) => x.zone === z.zone)?.codes ?? [];
+    const ok = codes.filter((c) => jeonseByLawd.has(c));
+    if (!ok.length) continue;
+    z.jeonse = jeonseStatFor(
+      byLawd.filter((x) => ok.includes(x.lawd)).flatMap((x) => x.rows),
+      ok.flatMap((c) => jeonseByLawd.get(c) ?? []),
+      months,
+    );
+  }
 }
